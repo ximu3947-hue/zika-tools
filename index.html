@@ -216,6 +216,9 @@
     });
     // 清理空组
     groups = groups.filter(function(g){ return g.items.length; });
+    groups.sort(function(a, b){
+      return (a.name === '未分组' ? 1 : 0) - (b.name === '未分组' ? 1 : 0);
+    });
     var all = [];
     groups.forEach(function(g){ g.items = dedupe(g.items); all = all.concat(g.items); });
     return { items: dedupe(all), groups: groups };
