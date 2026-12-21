@@ -234,6 +234,14 @@
     }
     if (obj && typeof obj === 'object'){
       // {customReplies, customReplyGroups}
+      if (Array.isArray(obj.customReplies)){
+        // 有 # 标题就重新按标题分组，没有才沿用原来的分组
+        var txt = obj.customReplies.filter(function(x){ return typeof x === 'string'; }).join('\n');
+        if (/#{1,3}\s*\S/.test(txt)){
+          var fromText = parseText(txt);
+          if (fromText.groups.length > 1) return fromText;
+        }
+      }
       if (Array.isArray(obj.customReplyGroups)){
         var gs = obj.customReplyGroups.map(function(g){
           return { name: g.name || '未分组', items: dedupe((g.items || []).filter(function(x){ return !isJunk(x); })) };
