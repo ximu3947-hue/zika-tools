@@ -176,11 +176,6 @@
     if (!t || t.length > 26) return null;
     var m = t.match(HEAD_RE);
     if (m) return m[1].trim();
-    // 「【分类】」「== 分类 ==」也认
-    var m2 = t.match(/^【(.{1,20})】$/);
-    if (m2) return m2[1].trim();
-    var m3 = t.match(/^[=＝\-—]{2,}\s*(.{1,20}?)\s*[=＝\-—]{2,}$/);
-    if (m3) return m3[1].trim();
     return null;
   }
 
@@ -326,6 +321,17 @@
     if (!res || !res.items.length){ toast('没读到字卡，检查一下文件'); return; }
     var rawCount = 0;
     res.groups.forEach(function(g){ rawCount += g.items.length; });
+    var seen = {}, clean = [], flat = [];
+    res.groups.forEach(function(g){
+      var keep = [];
+      g.items.forEach(function(x){
+        var k = String(x);
+        if (seen[k]) return;
+        seen[k] = 1; keep.push(x); flat.push(x);
+      });
+      if (keep.length) clean.push({ name: g.name, color: g.color, items: keep });
+    });
+    res.groups = clean; res.items = flat;
     CARD = res;
     CARD.removed = Math.max(0, rawCount - res.items.length);
     renderCards();
